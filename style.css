@@ -19,7 +19,7 @@
 html, body { margin: 0; overflow-x: clip; }
 html { scrollbar-gutter: stable; scrollbar-color: var(--line-strong) var(--night); background: var(--night); }
 body { background: var(--night); color: var(--silk); font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
-canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; }
 #silk { z-index: 4; pointer-events: none; }
 #page { position: relative; z-index: 1; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

@@ -1,6 +1,7 @@
 // The live scene: an orb web in the wind and a spider that walks it on eight inverse-kinematic legs.
+// lite draws the same scene with less work, for phones.
 // makeSpider(canvas) resolves to the handles at the bottom of this file, or rejects without WebGL. Set .on(name, value) to hear events.
-window.makeSpider = async (canvas, still) => {
+window.makeSpider = async (canvas, still, lite) => {
   const T = window.THREE; if (!T) throw new Error('lib/three.js is missing');
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 0, 1), Y = V(0, 1, 0);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, span = (a, b) => a + (b - a) * rnd();
@@ -62,7 +63,7 @@ void main(){
     fragmentShader: 'varying vec2 p; uniform sampler2D map; uniform float flash; void main(){ gl_FragColor = vec4(vec3(.20, .16, .18) + flash*.25, texture2D(map, p).a*.42); }' })); fog.frustumCulled = false; fog.renderOrder = 10; scene.add(fog);
   { // rain: every streak falls on its own clock, on the GPU
     const at = [], tip = []; for (let i = 0; i < 620; i++) { const q = [span(-9, 9), span(0, 1), span(-2, 5.5)]; at.push(...q, ...q); tip.push(0, 1); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(at, 3)); g.setAttribute('tip', new T.Float32BufferAttribute(tip, 1));
+    const g = new T.BufferGeometry(); if (lite) g.setDrawRange(0, 640); g.setAttribute('position', new T.Float32BufferAttribute(at, 3)); g.setAttribute('tip', new T.Float32BufferAttribute(tip, 1));
     const drops = new T.LineSegments(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: time, rain, flash },
       vertexShader: 'attribute float tip; uniform float t, rain; varying float a; void main(){ float id = fract(position.x*7.31 + position.y*3.7), f = fract(position.y - t*(.95 + .5*id)); vec3 q = vec3(position.x - f*.5 - tip*.035, f*11. - 5.5 + tip*(.34 + .3*id), position.z); a = tip*step(id, rain)*(.35 + .65*id); gl_Position = projectionMatrix*viewMatrix*vec4(q, 1.); }',
       fragmentShader: 'varying float a; uniform float flash; void main(){ gl_FragColor = vec4(vec3(.60, .66, .80)*a*(.34 + flash), 1.); }' })); drops.frustumCulled = false; drops.renderOrder = 9; scene.add(drops);
@@ -73,7 +74,7 @@ void main(){
   studio.background = new T.Color(0x050304);
   panel(0xdfe8ff, 9, 3, 5, 5, 2.4, 1.2); panel(0xffffff, 5, -1.5, 2, 7, 0.5, 2.6); panel(0xff1410, 4, -6, -2, 0, 1, 4); panel(0xff2a18, 4, 5, -5, -1, 4, 0.8); panel(0xbfd0ff, 4, 6, 1, 2, 0.5, 4);
   const reflect = () => { scene.environment = new T.PMREMGenerator(gl).fromScene(studio, 0.015).texture; }; reflect(); canvas.addEventListener('webglcontextrestored', reflect);
-  const key = new T.DirectionalLight(0xe8eeff, 3.4); key.position.set(3, 5, 7); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.02;
+  const key = new T.DirectionalLight(0xe8eeff, 3.4); key.position.set(3, 5, 7); key.castShadow = true; key.shadow.mapSize.setScalar(lite ? 512 : 1024); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.02;
   Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
   const rim = new T.DirectionalLight(0xff2a1c, 1.3); rim.position.set(-6, -2, -1); scene.add(key, key.target, rim);
 
@@ -122,7 +123,7 @@ vec3 sway(vec2 p){ vec2 g = p - grab; vec3 o = vec3(pull*exp(-dot(g, g)*1.1), wi
     } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); web.gone = new T.Float32BufferAttribute(new Float32Array(pts.length / 3), 1); g.setAttribute('gone', web.gone);
     const net = new T.LineSegments(g, windy(new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false })));
-    const dew = new T.InstancedMesh(new T.SphereGeometry(1, 10, 7), windy(new T.MeshStandardMaterial({ color: 0xb9b9c0, metalness: 1, roughness: 0.06, envMapIntensity: 1.5 })), beads.length);
+    const dew = new T.InstancedMesh(new T.SphereGeometry(1, ...(lite ? [6, 5] : [10, 7])), windy(new T.MeshStandardMaterial({ color: 0xb9b9c0, metalness: 1, roughness: 0.06, envMapIntensity: 1.5 })), beads.length);
     dew.geometry.setAttribute('dry', new T.InstancedBufferAttribute(new Float32Array(beads.map(() => rnd() * 0.95 - 0.2)), 1)); // how wet it must be before this drop forms
     const m = new T.Matrix4(); web.bead = (i, there) => { const [x, y, r] = beads[i], k = there ? r : 1e-5; dew.setMatrixAt(i, m.makeScale(k, k * 1.15, k).setPosition(x, y, 0)); }; beads.forEach((_, i) => web.bead(i, true)); web.drops = beads;
     net.frustumCulled = dew.frustumCulled = false; root.add(net, dew); Object.assign(web, { pts, net, dew, total: pts.length / 3, beads: beads.length });
@@ -138,7 +139,7 @@ vec3 sway(vec2 p){ vec2 g = p - grab; vec3 o = vec3(pull*exp(-dot(g, g)*1.1), wi
     const p = mesh.geometry.attributes.position, n = mesh.geometry.attributes.normal, geo = new T.ConeGeometry(0.0024, 1, 3); geo.translate(0, 0.5, 0);
     const h = new T.InstancedMesh(geo, hairMat, count), m = new T.Matrix4(), q = new T.Quaternion(), d = V(), o = V();
     for (let i = 0; i < count; i++) { const k = Math.floor(rnd() * p.count); o.fromBufferAttribute(p, k); d.fromBufferAttribute(n, k); d.x += span(-0.35, 0.35); d.y += span(-0.35, 0.35) - back; d.normalize(); h.setMatrixAt(i, m.compose(o, q.setFromUnitVectors(Y, d), V(1, len * span(0.5, 1.25), 1))); }
-    mesh.add(h);
+    if (lite) h.count = count * 0.45 | 0; mesh.add(h);
   };
 
   const skin = (size, paint) => { const c = document.createElement('canvas'); c.width = size * 2; c.height = size; paint(c.getContext('2d'), size * 2, size); const t = new T.CanvasTexture(c); t.anisotropy = 8; t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
@@ -167,13 +168,13 @@ vec3 sway(vec2 p){ vec2 g = p - grab; vec3 o = vec3(pull*exp(-dot(g, g)*1.1), wi
   });
   const grain = skin(512, (c, w, h) => { c.fillStyle = '#808080'; c.fillRect(0, 0, w, h); speck(c, 12000, 2.4, 70, 185); });
 
-  const tail = new T.Group(); tail.position.set(0, -0.32, 0.02); body.add(tail);
-  const abdomen = add(warp(new T.SphereGeometry(0.62, 128, 96), v => { const f = v.y / 0.62; v.x *= 1.0 - 0.12 * f; v.z *= 1.0 - 0.08 * f; v.y *= 1.2; if (f < -0.45) { const k = ((-f - 0.45) / 0.55) ** 1.4 * 0.34; v.x *= 1 - k; v.z *= 1 - k; } v.z += 0.05 * Math.cos(f * 1.4); }), shell({ color: 0xffffff, map: mark, bumpMap: pores, bumpScale: 2.2, roughnessMap: pores, roughness: 0.72, clearcoat: 0.55, clearcoatRoughness: 0.3 }), 0, -0.68, 0.12, tail);
+  const round = lite ? [72, 54] : [128, 96], tail = new T.Group(); tail.position.set(0, -0.32, 0.02); body.add(tail);
+  const abdomen = add(warp(new T.SphereGeometry(0.62, ...round), v => { const f = v.y / 0.62; v.x *= 1.0 - 0.12 * f; v.z *= 1.0 - 0.08 * f; v.y *= 1.2; if (f < -0.45) { const k = ((-f - 0.45) / 0.55) ** 1.4 * 0.34; v.x *= 1 - k; v.z *= 1 - k; } v.z += 0.05 * Math.cos(f * 1.4); }), shell({ color: 0xffffff, map: mark, bumpMap: pores, bumpScale: 2.2, roughnessMap: pores, roughness: 0.72, clearcoat: 0.55, clearcoatRoughness: 0.3 }), 0, -0.68, 0.12, tail);
   bristle(abdomen, 5200, 0.062, 1.5);
   for (const [x, y, k] of [[-0.05, -1.42, 1], [0.05, -1.42, 1], [-0.028, -1.4, 0.7], [0.028, -1.4, 0.7]]) { const m = add(new T.CapsuleGeometry(0.03 * k, 0.1 * k, 6, 12), shell({ bumpMap: grain, bumpScale: 1 }), x, y, 0.05 + (1 - k) * 0.12, tail); m.rotation.z = -x * 4; }
   add(new T.CapsuleGeometry(0.07, 0.16, 6, 16), shell(), 0, -0.34, 0.02); // the narrow waist
   // head shield: raised head, a central pit, furrows running out to each leg
-  const thorax = add(warp(new T.SphereGeometry(0.4, 128, 96), v => {
+  const thorax = add(warp(new T.SphereGeometry(0.4, ...round), v => {
     const f = v.y / 0.4, x = v.x / 0.4, top = Math.max(0, v.z / 0.4); v.x *= 1.0 - 0.34 * Math.max(0, f) ** 1.3; v.y *= 1.16; v.z *= 0.6 + 0.2 * Math.exp(-(((f - 0.62) / 0.4) ** 2));
     const a = Math.atan2(x, f + 0.18), d = Math.hypot(x, f + 0.18), furrow = Math.max(0, Math.cos(a * 4)) ** 6 * Math.exp(-(((d - 0.42) / 0.26) ** 2)) * (f < 0.55 ? 1 : 0), pit = Math.exp(-((x / 0.07) ** 2) - (((f + 0.18) / 0.2) ** 2));
     const neck = Math.exp(-(((f - 0.3 - Math.abs(x) * 0.35) / 0.07) ** 2)); v.z -= top * (0.028 * furrow + 0.06 * pit + 0.022 * neck);
@@ -201,7 +202,7 @@ vec3 sway(vec2 p){ vec2 g = p - grab; vec3 o = vec3(pull*exp(-dot(g, g)*1.1), wi
       const spine = rnd() < 0.05, t = 0.03 + 2.95 * rnd() ** 0.8, a = rnd() * Math.PI * 2, len = spine ? span(0.10, 0.17) : span(0.03, 0.085), w = spine ? 0.0042 : 0.0026, lean = len * span(0.5, 1.1), n = pos.length / 3, c = spine ? [0.012, 0.008, 0.007] : [0.20, 0.135, 0.10], g = girth(t);
       pos.push(t, a, -0.004, t, a, -0.004, t, a, len * 0.75); rad.push(g, g, g); ext.push(-w, 0, w, 0, 0, lean); col.push(...c, ...c, ...c); uv.push(0, 0, 0, 0, 0, 0); idx.push(n, n + 1, n + 2);
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(pos.length), 3)); g.setAttribute('aRad', new T.Float32BufferAttribute(rad, 1)); g.setAttribute('aExt', new T.Float32BufferAttribute(ext, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(pos.length), 3)); g.setAttribute('aRad', new T.Float32BufferAttribute(rad, 1)); g.setAttribute('aExt', new T.Float32BufferAttribute(ext, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); if (lite) g.setDrawRange(0, R * S * 6 + 1400 * 3); return g;
   })();
   const bendGLSL = `uniform vec3 uP[4]; uniform vec3 uSide; uniform float uThick; attribute float aRad; attribute vec2 aExt;
 vec3 bone(float t){ return t < 1. ? mix(uP[0], uP[1], t) : t < 2. ? mix(uP[1], uP[2], t - 1.) : mix(uP[2], uP[3], t - 2.); }
@@ -294,8 +295,18 @@ void legAt(out vec3 P, out vec3 N){ float t = position.x; vec3 T1 = normalize(sp
   const near = a => Math.atan2(Math.sin(a), Math.cos(a));
   const look = new T.Vector2(), eyeTo = new T.Vector2(), v = V();
 
+  let sharp = lite ? 1.5 : 2, ticks = 0;
+  // a phone that still cannot keep up gets a coarser picture, unless that turns out not to help (30fps battery savers)
+  const pace = { from: 0, last: 0, n: 0, was: 0, done: !lite || still };
+  function keepUp() {
+    const t = performance.now(); if (t - pace.last > 1000) { pace.from = t; pace.n = 0; } pace.last = t; if (pace.n++ < 90) return;
+    const each = (t - pace.from) / 90; pace.from = t; pace.n = 1;
+    if (pace.was) { pace.done = true; if (each > pace.was * 0.9) sharp = 1.5; else return; } else if (each > 22) { pace.was = each; sharp = 1; } else return;
+    gl.setPixelRatio(Math.min(sharp, devicePixelRatio || 1));
+  }
   function resize() {
-    W = innerWidth; H = innerHeight; const narrow = W < 736; gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); gl.setSize(W, H, false);
+    const h = canvas.clientHeight || innerHeight; if (W === innerWidth && H === h) return; // a phone's address bar sliding away is not a new size
+    W = innerWidth; H = h; const narrow = W < 736; gl.setPixelRatio(Math.min(sharp, devicePixelRatio || 1)); gl.setSize(W, H, false);
     cam.aspect = W / H; cam.updateProjectionMatrix(); sky.material.uniforms.aspect.value = W / H;
     hub.half = Math.tan(cam.fov * Math.PI / 360) * 10; hub.base = narrow ? Math.min(0.62, W / H * 1.12) : Math.min(1, W / H * 0.62); hub.narrow = narrow; hub.fresh = true;
   }
@@ -380,7 +391,10 @@ void legAt(out vec3 P, out vec3 N){ float t = position.x; vec3 T1 = normalize(sp
     }); stand.value.set(me.pos.x, me.pos.y);
     palps.forEach(p => { const w = Math.sin(now * 5 + p.s * 1.4) * 0.05 + Math.sin(now * 1.3 + p.s) * 0.05; solve(p.parts, place(0.13 * p.s, 0.4, 0), place((0.17 + w) * p.s, 0.88 + w, 0.02 + w), UP); });
     if (act) act.t += dt;
-    gl.shadowMap.autoUpdate = false; gl.setRenderTarget(blur); gl.render(far, cam); gl.setRenderTarget(null); gl.shadowMap.needsUpdate = true; gl.render(scene, cam);
+    const all = !lite || still || !ticks, odd = ticks++ % 2; gl.shadowMap.autoUpdate = false; // lite takes turns: sky on one frame, shadows on the next
+    if (all || !odd) { gl.setRenderTarget(blur); gl.render(far, cam); gl.setRenderTarget(null); }
+    if (all || odd) gl.shadowMap.needsUpdate = true;
+    gl.render(scene, cam); if (!pace.done) keepUp();
   }
 
   resize(); addEventListener('resize', () => { resize(); if (still) frame(1, 1); });

@@ -1,5 +1,6 @@
 (() => {
   const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lite = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; // phones
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms)), rand = (a, b) => a + Math.random() * (b - a);
   const card = $('#card'), stage = $('#stage'), page = $('#page'), form = $('#form'), silk = $('#silk'), ink = silk.getContext('2d');
   let spider = null, W = 0, H = 0, now = 0, pointer = { x: 0, y: 0 };
@@ -225,7 +226,7 @@
   }
 
   // ---------- loop ----------
-  function size() { W = innerWidth; H = innerHeight; const d = Math.min(2, devicePixelRatio || 1); silk.width = W * d; silk.height = H * d; ink.setTransform(d, 0, 0, d, 0, 0); if (door.on && ropes.length) Object.assign(door.to, seat()); }
+  function size() { W = innerWidth; H = innerHeight; const d = Math.min(lite ? 1.5 : 2, devicePixelRatio || 1), w = Math.round(W * d), h = Math.round((silk.clientHeight || H) * d); if (silk.width !== w || silk.height !== h) { silk.width = w; silk.height = h; ink.setTransform(d, 0, 0, d, 0, 0); } if (door.on && ropes.length) Object.assign(door.to, seat()); }
   size(); addEventListener('resize', size);
   const fly = $('#fly'); let last = performance.now(), drawn = 0;
   slabs.slice(1).forEach(s => { if (!still) s.p.o = s.to.o = 0; });
@@ -235,12 +236,12 @@
     const prey = spider?.fly(), hint = card.hidden && prey; spider?.hungry(card.hidden && !busy); fly.hidden = !hint; if (hint) fly.style.transform = `translate(${prey.x.toFixed(1)}px, ${prey.y.toFixed(1)}px)`; if (spider) sound.levels(spider.rain, spider.buzz);
     follow(); if (spider && (!still || t - drawn > 200)) { spider.frame(dt, now); drawn = t; }
     slabs.forEach(s => { if (s.near) move(s, dt); }); if (door.on) move(door, dt);
-    ink.clearRect(0, 0, W, H); strings.forEach(s => { s.fade = card.hidden ? s.show() : 0; if (s.fade <= 0.01) return; shape(s, dt); drawThread(s); if (s.knot) { s.knot.fade = s.fade; drawSplat(s.knot, dt); } if (s.end) { const e = s.pts[N]; ink.beginPath(); ink.arc(e.x, e.y, 4, 0, 7); ink.lineWidth = 1.5; ink.strokeStyle = 'rgba(240,242,250,.95)'; ink.stroke(); } }); threads.forEach(s => { shape(s, dt); drawThread(s); }); splats.forEach(s => drawSplat(s, dt)); ink.globalAlpha = 1;
+    ink.clearRect(0, 0, W, silk.height); strings.forEach(s => { s.fade = card.hidden ? s.show() : 0; if (s.fade <= 0.01) return; shape(s, dt); drawThread(s); if (s.knot) { s.knot.fade = s.fade; drawSplat(s.knot, dt); } if (s.end) { const e = s.pts[N]; ink.beginPath(); ink.arc(e.x, e.y, 4, 0, 7); ink.lineWidth = 1.5; ink.strokeStyle = 'rgba(240,242,250,.95)'; ink.stroke(); } }); threads.forEach(s => { shape(s, dt); drawThread(s); }); splats.forEach(s => drawSplat(s, dt)); ink.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   if (!still) title.p.o = title.to.o = 0;
-  makeSpider($('#scene'), still).then(s => { s.on = (name, x) => sound.play(name, x); s.frame(0.016, 0); spider = s; }, e => console.warn('Running without the 3D scene:', e.message)).then(async () => {
+  makeSpider($('#scene'), still, lite).then(s => { s.on = (name, x) => sound.play(name, x); s.frame(0.016, 0); spider = s; }, e => console.warn('Running without the 3D scene:', e.message)).then(async () => {
     write('home'); title.shown = true; if (still) return;
     intro = true; await run(async () => { await spider?.arrive(); await show('home', true); }); intro = false; if (queued) run(queued); // a click made during the entrance still counts
   });
