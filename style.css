@@ -94,11 +94,18 @@ input[aria-invalid="true"] { border-color: var(--red-text); }
 .note { margin: 4px 0 0; font-size: 13px; color: var(--silk-3); }
 
 @media (max-width: 46rem) {
-  header { padding: 12px 16px; }
+  /* two rows: logo, sound and Login, then the section links */
+  header { padding: 12px 16px; flex-wrap: wrap; gap: 0 16px; background: linear-gradient(var(--night) 50%, transparent); }
+  header::after { content: ""; flex-basis: 100%; order: 1; }
+  nav, nav > .out { display: contents; }
+  .brand { margin-right: auto; }
+  nav > .links, nav .out > :first-child { order: 2; }
+  nav > .links { gap: 8px; margin-left: -12px; }
+  nav > .links button, nav .out > :first-child { padding: 0 12px; }
+  nav > .links ~ .out > :first-child { margin-left: -8px; }
   .brand { font-size: 24px; }
-  nav .out > :first-child, .links { display: none; }
   nav .btn { padding: 0 16px; }
-  .scene { align-content: end; padding-bottom: 40px; }
+  .scene { align-content: end; padding-top: 120px; padding-bottom: 40px; }
   .scene::before { content: ""; position: absolute; inset: 30% 0 0; z-index: -1; background: linear-gradient(transparent, var(--night) 45%); }
   .hint { display: none; }
   #steps, #parts { margin-top: 20px; gap: 12px; }
