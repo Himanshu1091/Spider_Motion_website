@@ -1,18 +1,120 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dragline, the spider fetches it</title>
-<meta name="description" content="A login and register demo where a spider throws its web at whatever you click and drags it to you.">
+<title>Dragline — Interactive 3D Spider Web Motion Website (Three.js)</title>
+<meta name="description" content="Dragline is an interactive 3D spider web motion website built with Three.js and Web Audio. Click anything and the 3D spider shoots a silk thread and drags it to you.">
+<meta name="keywords" content="Dragline, interactive 3D website, Three.js spider, spider web animation, motion website, WebGL spider, procedural 3D spider, interactive login UI, creative web design">
+<meta name="author" content="Himanshu">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#191616">
+<link rel="canonical" href="https://spider-motion-website.vercel.app/">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:site_name" content="Dragline">
+<meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://spider-motion-website.vercel.app/">
-<meta property="og:title" content="Dragline, the spider fetches it">
-<meta property="og:description" content="Click anything and the spider webs it and drags it to you, even the login card.">
+<meta property="og:title" content="Dragline — Interactive 3D Spider Web Motion Website">
+<meta property="og:description" content="Click anything and the 3D spider webs it and drags it to you, even the login card. Built with procedural Three.js and Web Audio.">
 <meta property="og:image" content="https://spider-motion-website.vercel.app/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A black and red spider on its web under a full moon">
+<meta property="og:image:alt" content="A black and red 3D spider on its web under a full moon">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://spider-motion-website.vercel.app/">
+<meta name="twitter:title" content="Dragline — Interactive 3D Spider Web Motion Website">
+<meta name="twitter:description" content="Click anything and the 3D spider webs it and drags it to you, even the login card.">
+<meta name="twitter:image" content="https://spider-motion-website.vercel.app/preview.jpg">
+<meta name="twitter:image:alt" content="A black and red 3D spider on its web under a full moon">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://spider-motion-website.vercel.app/#website",
+      "url": "https://spider-motion-website.vercel.app/",
+      "name": "Dragline",
+      "description": "An interactive 3D spider web motion website built with Three.js and Web Audio."
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://spider-motion-website.vercel.app/#app",
+      "name": "Dragline — Interactive 3D Spider Web Motion Website",
+      "url": "https://spider-motion-website.vercel.app/",
+      "description": "An interactive 3D website where a procedural Three.js spider fires silk threads at whatever you click and hauls UI elements across the screen.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "browserRequirements": "Requires JavaScript and WebGL",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "image": "https://spider-motion-website.vercel.app/preview.jpg",
+      "screenshot": "https://spider-motion-website.vercel.app/preview.jpg",
+      "author": {
+        "@type": "Person",
+        "name": "Himanshu"
+      },
+      "featureList": [
+        "Procedural 3D spider and web rendered with Three.js",
+        "Click-to-fetch silk thread physics",
+        "Interactive web stretching, tearing, and spider mending",
+        "Scroll-driven 3D web spinning animation",
+        "Synthesized Web Audio sound effects with zero external audio files"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://spider-motion-website.vercel.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Dragline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Dragline is an interactive 3D spider web motion website where a procedural Three.js spider reacts to clicks, drags, and scrolling by firing silk threads and hauling UI elements—including the login and registration card—to you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I interact with the 3D spider and web?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can click Login or Create an account to watch the spider haul the card in on silk, drag an empty part of the web to stretch and tear it so the spider mends it, catch flies stuck in the web, scroll to Watch it spin, and toggle synthesized sound in the top menu."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Dragline use external 3D models, images, or audio files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The 3D spider, web geometry, textures, weather, and Web Audio sound effects are all generated procedurally in JavaScript using a trimmed copy of Three.js."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the Dragline login and registration form real?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Dragline is an interactive motion UI demo only. Nothing you type into the login or registration form is checked, sent to a server, or saved."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Dragline work on mobile devices and with reduced motion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Dragline automatically uses a lighter 3D scene on mobile viewports and keeps the scene still when prefers-reduced-motion is enabled."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="lib/fonts.css">
 <link rel="stylesheet" href="style.css">
 <script>
@@ -72,7 +174,37 @@
     </div></section>
   </main>
   <button class="fly" id="fly" data-act="hunt" hidden><span>Catch the fly</span></button>
-  <footer><span>Dragline is a demo.</span><button data-act="go:top">Back to top</button></footer>
+  <footer>
+  <section class="footer-faq" aria-labelledby="faq-heading">
+    <div class="footer-faq-intro">
+      <h2 id="faq-heading">About Dragline</h2>
+      <p>Interactive 3D spider web built with Three.js and Web Audio. Everything is generated in code.</p>
+    </div>
+    <div class="footer-faq-list">
+    <details>
+      <summary>What is Dragline?</summary>
+      <p>Dragline is an interactive 3D spider web motion website where a procedural Three.js spider reacts to clicks, drags, and scrolling by firing silk threads and hauling UI elements—including the login and registration card—to you.</p>
+    </details>
+    <details>
+      <summary>How can I interact with the 3D spider and web?</summary>
+      <p>Click <strong>Login</strong> or <strong>Create an account</strong> to watch the spider haul the card in on silk, drag an empty part of the web to stretch and tear it so the spider comes to mend it, catch flies stuck in the web, scroll to <strong>Watch it spin</strong>, and toggle synthesized sound in the top menu.</p>
+    </details>
+    <details>
+      <summary>Does Dragline use external 3D models, images, or audio files?</summary>
+      <p>No. The 3D spider, web geometry, textures, weather, and Web Audio sound effects are all generated procedurally in JavaScript using a trimmed copy of Three.js.</p>
+    </details>
+    <details>
+      <summary>Is the Dragline login and registration form real?</summary>
+      <p>No. Dragline is an interactive motion UI demo only. Nothing you type into the login or registration form is checked, sent to a server, or saved.</p>
+    </details>
+    <details>
+      <summary>Does Dragline work on mobile devices and with reduced motion?</summary>
+      <p>Yes. Dragline automatically uses a lighter 3D scene on mobile viewports and keeps the scene still when <code>prefers-reduced-motion</code> is enabled.</p>
+    </details>
+    </div>
+  </section>
+  <div class="footer-bar"><span>Dragline is a demo.</span><button data-act="go:top">Back to top</button></div>
+</footer>
 </div>
 
 <div id="card" class="card" role="dialog" aria-modal="true" aria-labelledby="title" hidden>

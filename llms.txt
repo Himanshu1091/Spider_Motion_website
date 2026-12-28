@@ -1,0 +1,20 @@
+﻿# Dragline — Interactive 3D Spider Web Motion Website
+
+> Dragline is a free interactive 3D web experience built with vanilla JavaScript, a trimmed Three.js WebGL scene, and procedural Web Audio. Click anything on the page and a 3D spider fires a silk thread, sticks to it, and hauls it to you.
+
+- Canonical URL: https://spider-motion-website.vercel.app/
+- Source Repository: https://github.com/Himanshu1091/Spider_Motion_website
+- Category: Interactive 3D Website / WebGL Motion Experiment / Creative UI Demo
+
+## Key Interactive Features
+- **Click-to-Fetch Silk Physics:** Clicking buttons or UI elements prompts the 3D spider to shoot a silk dragline and pull the element—including the Login and Register card—across the screen.
+- **Interactive Web Tearing & Mending:** Dragging an empty region of the web stretches and tears the silk threads, after which the spider crawls over to mend the web.
+- **Fly Catching Mini-Interaction:** Flies occasionally get trapped in the web; clicking them triggers the spider to hunt them.
+- **Scroll-Driven Web Spinning:** Scrolling to the "Watch it spin" section builds the 3D web spokes and sticky spiral in real time.
+- **Procedural Assets:** The spider, web, weather, textures, and Web Audio sound effects are generated 100% in code with zero external 3D models, photos, or audio files.
+
+## Frequently Asked Questions
+- **What is Dragline?** Dragline is an interactive 3D spider web motion website where a procedural Three.js spider reacts to clicks, drags, and scrolling by spinning silk and hauling UI elements.
+- **Does Dragline use external 3D models or audio files?** No. The spider geometry, textures, weather, and Web Audio sound effects are all generated procedurally in JavaScript.
+- **Is the login and registration form real?** No. It is an interactive UI demo only—nothing you type is validated against a server, transmitted, or stored.
+- **Does Dragline support reduced motion and mobile devices?** Yes. It adapts the 3D scene for mobile viewports and respects the `prefers-reduced-motion` accessibility setting.

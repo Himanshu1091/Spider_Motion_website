@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://spider-motion-website.vercel.app/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://spider-motion-website.vercel.app/preview.jpg</image:loc>
+      <image:title>Dragline — Interactive 3D Spider Web Motion Website</image:title>
+      <image:caption>A black and red 3D spider on its web under a full moon</image:caption>
+    </image:image>
+  </url>
+</urlset>
